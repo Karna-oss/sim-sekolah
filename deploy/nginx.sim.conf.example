@@ -1,0 +1,27 @@
+# /etc/nginx/sites-available/sim-sekolah   (VPS Ubuntu + Nginx + PHP-FPM 8.3)
+# Ganti contoh-sekolah.sch.id dengan domainmu. Setelah file ini aktif, jalankan:
+#   sudo certbot --nginx -d contoh-sekolah.sch.id -d www.contoh-sekolah.sch.id --redirect
+# Certbot menambahkan blok HTTPS dan pengalihan http -> https otomatis.
+server {
+    listen 80;
+    server_name contoh-sekolah.sch.id www.contoh-sekolah.sch.id;
+
+    root /var/www/sim-sekolah/public;
+    index index.php;
+
+    client_max_body_size 5m;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    # jangan sajikan berkas tersembunyi (.env, .git), kecuali .well-known untuk sertifikat
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
